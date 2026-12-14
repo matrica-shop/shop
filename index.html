@@ -26,7 +26,7 @@
     .cats::-webkit-scrollbar { display: none; }
     .cat { padding: 8px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); white-space: nowrap; font-size: 14px; cursor: pointer; }
     .cat.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-       .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (min-width: 600px) {
       .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
@@ -161,13 +161,12 @@
       }).join('');
     }
 
-            function checkout() {
+    function checkout() {
       const items = Object.entries(cart).map(([id, qty]) => ({ id, qty }));
       if (!items.length) return;
 
       const compactOrder = 'order_' + items.map(i => `${i.id}_${i.qty}`).join('~');
 
-      // Копируем код заказа в буфер обмена
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(compactOrder).catch(() => {});
       } else {
@@ -179,7 +178,6 @@
         document.body.removeChild(ta);
       }
 
-      // Показываем понятную подсказку прямо в интерфейсе витрины (без системного alert)
       let modal = document.getElementById('orderModal');
       if (!modal) {
         modal = document.createElement('div');
@@ -198,16 +196,3 @@
           <div style="background:#0f0a14;border:1px dashed #3d1e54;border-radius:10px;padding:8px;font-size:12px;color:#e6007e;word-break:break-all;margin-bottom:16px;">
             ${compactOrder}
           </div>
-          <button onclick="if(window.WebApp && window.WebApp.close){window.WebApp.close();}else{document.getElementById('orderModal').remove();}"
-            style="width:100%;padding:12px;border-radius:12px;border:none;background:#e6007e;color:#fff;font-weight:700;font-size:15px;cursor:pointer;">
-            Перейти в чат и вставить
-          </button>
-        </div>
-      `;
-    }
-
-    }
-
-  </script>
-</body>
-</html>
