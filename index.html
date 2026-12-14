@@ -15,39 +15,46 @@
       --muted: #a095ab;
       --green: #2ecc71;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 12px 12px 84px; }
-    .search { width: 100%; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 15px; margin-bottom: 12px; outline: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 12px 12px 90px; }
+    .container { max-width: 720px; margin: 0 auto; }
+    .search { width: 100%; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 16px; margin-bottom: 12px; outline: none; }
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-    .tab { flex: 1; padding: 10px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; text-align: center; }
+    .tab { flex: 1; padding: 10px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; font-size: 14px; cursor: pointer; text-align: center; }
     .tab.active { background: var(--accent); border-color: var(--accent); }
-    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; scrollbar-width: none; }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; scrollbar-width: none; }
     .cats::-webkit-scrollbar { display: none; }
-    .cat { padding: 7px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); white-space: nowrap; font-size: 13px; cursor: pointer; }
+    .cat { padding: 8px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); white-space: nowrap; font-size: 14px; cursor: pointer; }
     .cat.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 600px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+    }
     .item { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
-    .item img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; border-radius: 10px; margin-bottom: 8px; }
-    .badge { font-size: 11px; font-weight: 600; margin-bottom: 4px; color: var(--green); }
+    .img-wrap { width: 100%; height: 145px; background: #ffffff; border-radius: 10px; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; padding: 6px; overflow: hidden; }
+    .img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .badge { font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--green); }
     .badge.order { color: #f39c12; }
-    .title { font-size: 13px; line-height: 1.3; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .price { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
-    .btn { width: 100%; padding: 9px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 600; font-size: 13px; cursor: pointer; }
-    .qty-box { display: flex; align-items: center; justify-content: space-between; background: #2a1b38; border-radius: 10px; padding: 4px; }
-    .qty-btn { width: 28px; height: 28px; border: none; border-radius: 8px; background: var(--accent); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
-    .cart-bar { position: fixed; bottom: 12px; left: 12px; right: 12px; background: var(--accent); padding: 14px 18px; border-radius: 16px; display: none; justify-content: space-between; align-items: center; font-weight: 700; box-shadow: 0 4px 20px rgba(230, 0, 126, 0.4); cursor: pointer; z-index: 100; }
-    .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 10px; }
+    .title { font-size: 14px; line-height: 1.35; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .price { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .btn { width: 100%; padding: 10px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .qty-box { display: flex; align-items: center; justify-content: space-between; background: #2a1b38; border-radius: 10px; padding: 4px 8px; font-size: 16px; font-weight: 600; }
+    .qty-btn { width: 32px; height: 32px; border: none; border-radius: 8px; background: var(--accent); color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; }
+    .cart-bar { position: fixed; bottom: 12px; left: 12px; right: 12px; max-width: 696px; margin: 0 auto; background: var(--accent); padding: 15px 20px; border-radius: 16px; display: none; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 700; box-shadow: 0 4px 20px rgba(230, 0, 126, 0.45); cursor: pointer; z-index: 100; }
+    .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 10px; font-size: 15px; }
   </style>
 </head>
 <body>
-  <input type="text" id="search" class="search" placeholder="Найти товар..." oninput="render()" />
-  <div class="tabs">
-    <div class="tab active" onclick="setStockFilter('all', this)">Все</div>
-    <div class="tab" onclick="setStockFilter('in_stock', this)">В наличии</div>
-    <div class="tab" onclick="setStockFilter('on_order', this)">На заказ</div>
+  <div class="container">
+    <input type="text" id="search" class="search" placeholder="Найти товар..." oninput="render()" />
+    <div class="tabs">
+      <div class="tab active" onclick="setStockFilter('all', this)">Все</div>
+      <div class="tab" onclick="setStockFilter('in_stock', this)">В наличии</div>
+      <div class="tab" onclick="setStockFilter('on_order', this)">На заказ</div>
+    </div>
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"><div class="empty">Загрузка каталога...</div></div>
   </div>
-  <div class="cats" id="cats"></div>
-  <div class="grid" id="grid"><div class="empty">Загрузка каталога...</div></div>
   <div class="cart-bar" id="cartBar" onclick="checkout()">
     <span id="cartCount">Корзина: 0 шт.</span>
     <span id="cartTotal">0 ₽ → Оформить</span>
@@ -142,7 +149,7 @@
         return `
           <div class="item">
             <div>
-              <img src="${imgSrc}" loading="lazy" alt="" />
+              <div class="img-wrap"><img src="${imgSrc}" loading="lazy" alt="" /></div>
               ${stockBadge}
               <div class="title">${p.name}</div>
             </div>
