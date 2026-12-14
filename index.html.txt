@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Каталог товаров</title>
+  <script src="https://max.ru"></script>
+  <style>
+    :root {
+      --bg: #0f0a14;
+      --card: #1b1224;
+      --border: #3d1e54;
+      --accent: #e6007e;
+      --text: #ffffff;
+      --muted: #a095ab;
+      --green: #2ecc71;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 12px 12px 84px; }
+    .search { width: 100%; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 15px; margin-bottom: 12px; outline: none; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab { flex: 1; padding: 10px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; text-align: center; }
+    .tab.active { background: var(--accent); border-color: var(--accent); }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; scrollbar-width: none; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat { padding: 7px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); white-space: nowrap; font-size: 13px; cursor: pointer; }
+    .cat.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .item { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .item img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; border-radius: 10px; margin-bottom: 8px; }
+    .badge { font-size: 11px; font-weight: 600; margin-bottom: 4px; color: var(--green); }
+    .badge.order { color: #f39c12; }
+    .title { font-size: 13px; line-height: 1.3; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .price { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .btn { width: 100%; padding: 9px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .qty-box { display: flex; align-items: center; justify-content: space-between; background: #2a1b38; border-radius: 10px; padding: 4px; }
+    .qty-btn { width: 28px; height: 28px; border: none; border-radius: 8px; background: var(--accent); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .cart-bar { position: fixed; bottom: 12px; left: 12px; right: 12px; background: var(--accent); padding: 14px 18px; border-radius: 16px; display: none; justify-content: space-between; align-items: center; font-weight: 700; box-shadow: 0 4px 20px rgba(230, 0, 126, 0.4); cursor: pointer; z-index: 100; }
+    .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 10px; }
+  </style>
+</head>
+<body>
+  <input type="text" id="search" class="search" placeholder="Найти товар..." oninput="render()" />
+  <div class="tabs">
+    <div class="tab active" onclick="setStockFilter('all', this)">Все</div>
+    <div class="tab" onclick="setStockFilter('in_stock', this)">В наличии</div>
+    <div class="tab" onclick="setStockFilter('on_order', this)">На заказ</div>
+  </div>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"><div class="empty">Загрузка каталога...</div></div>
+  <div class="cart-bar" id="cartBar" onclick="checkout()">
+    <span id="cartCount">Корзина: 0 шт.</span>
+    <span id="cartTotal">0 ₽ → Оформить</span>
+  </div>
+
+  <script>
+    const app = window.WebApp;
+    if (app) {
+      app.ready();
+      if (app.expand) app.expand();
+    }
+
+    let products = [];
+    let cart = {};
+    let currentCat = 'Все';
+    let stockFilter = 'all';
+
+    fetch('./catalog.json?v=' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        products = data;
+        renderCats();
+        render();
+      })
+      .catch(() => {
+        document.getElementById('grid').innerHTML = '<div class="empty">Каталог обновляется, загляните через минуту</div>';
+      });
+
+    function renderCats() {
+      const cats = ['Все', ...new Set(products.map(p => p.category).filter(Boolean))];
+      document.getElementById('cats').innerHTML = cats.map(c =>
+        `<div class="cat ${c === currentCat ? 'active' : ''}" onclick="setCat('${c.replace(/'/g, "\\'")}')">${c}</div>`
+      ).join('');
+    }
+
+    function setCat(c) { currentCat = c; renderCats(); render(); }
+
+    function setStockFilter(f, el) {
+      stockFilter = f;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      render();
+    }
+
+    function add(id) { cart[id] = (cart[id] || 0) + 1; updateCart(); render(); }
+    function sub(id) {
+      if (cart[id] > 1) cart[id]--;
+      else delete cart[id];
+      updateCart(); render();
+    }
+
+    function updateCart() {
+      let count = 0, total = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const p = products.find(x => x.id === id);
+        if (p) { count += qty; total += p.price * qty; }
+      }
+      const bar = document.getElementById('cartBar');
+      if (count > 0) {
+        bar.style.display = 'flex';
+        document.getElementById('cartCount').innerText = `Корзина: ${count} шт.`;
+        document.getElementById('cartTotal').innerText = `${total.toLocaleString('ru-RU')} ₽ → Оформить`;
+      } else {
+        bar.style.display = 'none';
+      }
+    }
+
+    function render() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = currentCat === 'Все' || p.category === currentCat;
+        const matchStock = stockFilter === 'all' || (stockFilter === 'in_stock' ? p.stock > 0 : p.stock <= 0);
+        const matchQ = p.name.toLowerCase().includes(q);
+        return matchCat && matchStock && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        document.getElementById('grid').innerHTML = '<div class="empty">Ничего не найдено</div>';
+        return;
+      }
+
+      document.getElementById('grid').innerHTML = filtered.map(p => {
+        const qty = cart[p.id] || 0;
+        const imgSrc = p.img ? `images/${p.img}` : 'https://placehold.co';
+        const stockBadge = p.stock > 0
+          ? `<div class="badge">● В наличии (${p.stock} шт.)</div>`
+          : `<div class="badge order">● На заказ</div>`;
+        const actionBtn = qty === 0
+          ? `<button class="btn" onclick="add('${p.id}')">В корзину</button>`
+          : `<div class="qty-box"><button class="qty-btn" onclick="sub('${p.id}')">−</button><span>${qty}</span><button class="qty-btn" onclick="add('${p.id}')">+</button></div>`;
+
+        return `
+          <div class="item">
+            <div>
+              <img src="${imgSrc}" loading="lazy" alt="" />
+              ${stockBadge}
+              <div class="title">${p.name}</div>
+            </div>
+            <div>
+              <div class="price">${p.price.toLocaleString('ru-RU')} ₽</div>
+              ${actionBtn}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function checkout() {
+      const items = Object.entries(cart).map(([id, qty]) => ({ id, qty }));
+      if (!items.length) return;
+      const payload = JSON.stringify({ action: 'new_order', items });
+      if (app && app.sendData) {
+        app.sendData(payload);
+        app.close();
+      } else {
+        alert('Заказ сформирован: ' + payload);
+      }
+    }
+  </script>
+</body>
+</html>
