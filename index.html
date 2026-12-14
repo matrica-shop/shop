@@ -161,20 +161,51 @@
       }).join('');
     }
 
-        function checkout() {
+            function checkout() {
       const items = Object.entries(cart).map(([id, qty]) => ({ id, qty }));
       if (!items.length) return;
-      
-      // Кодируем компактную строку заказа: order_УИД1:КОЛ1_УИД2:КОЛ2
+
       const compactOrder = 'order_' + items.map(i => `${i.id}_${i.qty}`).join('~');
-      const botLink = 'https://max.' + 'ru/id032624094524_bot?start=' + encodeURIComponent(compactOrder);
-          
-      if (app && app.openMaxLink) {
-        app.openMaxLink(botLink);
-        if (app.close) app.close();
+
+      // Копируем код заказа в буфер обмена
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(compactOrder).catch(() => {});
       } else {
-        window.location.href = botLink;
+        const ta = document.createElement('textarea');
+        ta.value = compactOrder;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
       }
+
+      // Показываем понятную подсказку прямо в интерфейсе витрины (без системного alert)
+      let modal = document.getElementById('orderModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'orderModal';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:999;';
+        document.body.appendChild(modal);
+      }
+
+      modal.innerHTML = `
+        <div style="background:#1b1224;border:1px solid #e6007e;border-radius:18px;padding:20px;max-width:360px;width:100%;text-align:center;color:#fff;">
+          <div style="font-size:32px;margin-bottom:8px;">✅</div>
+          <div style="font-size:18px;font-weight:700;margin-bottom:8px;">Заказ скопирован!</div>
+          <div style="font-size:14px;color:#a095ab;line-height:1.4;margin-bottom:16px;">
+            Код заказа уже в буфере обмена.<br>Нажмите кнопку ниже, чтобы закрыть витрину, и <b>вставьте его в чат</b> с ботом для выбора доставки.
+          </div>
+          <div style="background:#0f0a14;border:1px dashed #3d1e54;border-radius:10px;padding:8px;font-size:12px;color:#e6007e;word-break:break-all;margin-bottom:16px;">
+            ${compactOrder}
+          </div>
+          <button onclick="if(window.WebApp && window.WebApp.close){window.WebApp.close();}else{document.getElementById('orderModal').remove();}"
+            style="width:100%;padding:12px;border-radius:12px;border:none;background:#e6007e;color:#fff;font-weight:700;font-size:15px;cursor:pointer;">
+            Перейти в чат и вставить
+          </button>
+        </div>
+      `;
+    }
+
     }
 
   </script>
