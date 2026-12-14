@@ -167,8 +167,8 @@
       
       // Кодируем компактную строку заказа: order_УИД1:КОЛ1_УИД2:КОЛ2
       const compactOrder = 'order_' + items.map(i => `${i.id}_${i.qty}`).join('~');
-      const botLink = `https://max.ru/id032624094524_bot{encodeURIComponent(compactOrder)}`;
-      
+      const botLink = 'https://max.' + 'ru/id032624094524_bot?start=' + encodeURIComponent(compactOrder);
+          
       if (app && app.openMaxLink) {
         app.openMaxLink(botLink);
         if (app.close) app.close();
