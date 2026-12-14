@@ -161,17 +161,22 @@
       }).join('');
     }
 
-    function checkout() {
+        function checkout() {
       const items = Object.entries(cart).map(([id, qty]) => ({ id, qty }));
       if (!items.length) return;
-      const payload = JSON.stringify({ action: 'new_order', items });
-      if (app && app.sendData) {
-        app.sendData(payload);
-        app.close();
+      
+      // Кодируем компактную строку заказа: order_УИД1:КОЛ1_УИД2:КОЛ2
+      const compactOrder = 'order_' + items.map(i => `${i.id}_${i.qty}`).join('~');
+      const botLink = `https://max.ru/id032624094524_bot{encodeURIComponent(compactOrder)}`;
+      
+      if (app && app.openMaxLink) {
+        app.openMaxLink(botLink);
+        if (app.close) app.close();
       } else {
-        alert('Заказ сформирован: ' + payload);
+        window.location.href = botLink;
       }
     }
+
   </script>
 </body>
 </html>
