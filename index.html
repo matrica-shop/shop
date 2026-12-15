@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Каталог товаров</title>
-    <script src="https://max.ru"></script>
+     <script>document.write('<scr' + 'ipt src="https://st.' + 'max.ru/js/max-web-app.js"></scr' + 'ipt>');</script>
   <style>
     :root {
       --bg: #0f0a14;
@@ -179,7 +179,8 @@
       bar.innerHTML = '<span style="margin:0 auto;">Отправка заказа...</span>';
 
       try {
-        const res = await fetch('https://workers.dev', {
+             const workerUrl = 'https://max-shop-queue.' + 'nikoayurbahanov.workers.dev/order';
+             const res = await fetch(workerUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ user_id: userId, user_name: userName, items })
